@@ -27,21 +27,25 @@ The raw files are larger than GitHub's 100 MB limit. `prepare_data.py` therefore
 - downloads the weather;
 - writes dated snapshots in `data/`.
 
-The notebook reads only these snapshots, so it runs without internet access.
+The notebook reads only these snapshots. If it is opened alone, without the `data/` folder, it reads them from this repository on GitHub.
 
 ## Repository content
 
 | File | Content |
 |---|---|
-| `Millet_notebook.ipynb` | the notebook: exploration, cleaning, the four queries, the external dataset, the dashboard and the `main` block |
-| `Millet_dashboard.html` | static export of the dashboard with all its figures (evidence that it works; open it in a browser) |
-| `Millet_slides.pdf` | presentation slides |
+| `Millet_notebook.ipynb` | the notebook: exploration, cleaning, the four queries, the external dataset, the dashboard and the `main()` function |
+| `Millet_dashboard.html` | static copy of the dashboard: every figure and table, every option of every dropdown (open it in a browser, works offline) |
+| `Millet_dashboard.pdf` | screenshots of the live Dash app, one page per tab (evidence that it works) |
+| `docs/` | the screenshots used for the PDF |
+| `assets/plotly_geo_europe_50m.js` | coastline used by the maps, so that the dashboard works without internet |
 | `prepare_data.py` | builds the data snapshots from the official sources |
 | `data/secmar_metropole_2010_20261206.csv.gz` | SECMAR snapshot (186,030 operations, 50 columns, 7.5 MB) |
 | `data/meteo_open-meteo_2010_20261206.csv` | weather snapshot (6 cities x 6,183 days) |
 | `requirements.txt` | Python libraries |
 
 ## How to run
+
+Requirements: **Python 3.11 or later** (tested with 3.12); the exact library versions are in `requirements.txt` (pandas 3).
 
 ```bash
 python -m venv .venv
@@ -50,7 +54,9 @@ pip install -r requirements.txt
 jupyter notebook Millet_notebook.ipynb
 ```
 
-Run all cells. The last cell calls `main()`, which reruns the whole process, writes `Millet_dashboard.html` and starts the dashboard on http://127.0.0.1:8050/. The whole notebook runs in less than a minute.
+Run all cells (about 45 seconds). The last cell calls `main()`, which reruns the whole process, writes `Millet_dashboard.html` and starts the dashboard on http://127.0.0.1:8050/ (a tab can be opened directly, e.g. http://127.0.0.1:8050/?tab=q3). If port 8050 is already used by another program, change `DASHBOARD_PORT` in the first code cell.
+
+The dashboard and its HTML copy work offline. Inside Jupyter, the maps download their coastline from the plotly CDN, so they need an internet connection there.
 
 To rebuild the data snapshots from the official sources (optional, needs the internet, about 260 MB of downloads):
 
@@ -63,10 +69,10 @@ python prepare_data.py
 | # | Technique | Question | Main result (snapshot of 6 Dec 2026) |
 |---|---|---|---|
 | 1 | Grouping (`groupby`) | Which events keep the CROSS busiest, which are the deadliest, and when do the calls come? | Breakdowns are one third of the operations but almost never kill. A person in the water gives 18 dead or missing per 100 operations. Migrant crossings are 3.6 % of the operations but 41 % of the people helped. Peak: August, 5 pm. |
-| 2 | Frequent pattern mining (Apriori, mlxtend) | Which circumstances are associated with deaths or injuries? | "Person in the water" leads every rule toward deaths. 17 % of these operations are fatal; 26 % off-season and 38 % off-season at night. Diving dominates the injuries. |
+| 2 | Frequent pattern mining (Apriori, mlxtend) | Which circumstances are associated with deaths or injuries? | The 7 strongest rules toward deaths start with "Person in the water": 17 % of these operations are fatal, 26 % off-season, 38 % off-season at night. Diving dominates the injuries. |
 | 3 | Forecasting (Prophet) | How many operations per week until the end of summer 2027, nationally and per CROSS? | Backtest on 52 weeks: Prophet beats the seasonal naive model (MAE 30.3 against 32.6 operations per week). Expected peak: week ending 15 Aug 2027, about 676 operations (80 % interval: 629-723). |
 | 4 | Spatial clustering (DBSCAN, haversine) | Where are the hotspots for nautical leisure, swimmers, fatal operations and all SAR operations? | Leisure hotspots: Var, Morbihan, Aude, Alpes-Maritimes. Swimmers: Basque coast first. Fatal operations: scattered (49 % noise). All SAR: the Strait of Dover dominates (migrant crossings). |
-| + | External dataset (Open-Meteo) | Does heat bring more leisure operations? | Yes, in every CROSS area (r = 0.25 to 0.50). La Garde gets +1.2 operations per day per extra degree. The temperature also lowers the forecast error (MAE 26.8). |
+| + | External dataset (Open-Meteo) | Does heat bring more leisure operations? | Raw link positive everywhere (r = 0.25 to 0.50), but partly seasonal. Comparing each day with its own month, a hotter day still brings more operations in 5 of 6 areas (r = 0.16 to 0.30), and not in Corsica. The observed temperature also lowers the forecast MAE (26.8 against 30.3). |
 
 Every indicator is defined in a markdown cell of the notebook: how it is calculated and how to read it.
 
@@ -83,6 +89,7 @@ The Dash app shows:
 
 - **Change of recording software in 2019-2021** (secmarweb → SEAMIS, column `systeme_source`), at the same time as the rise in operations. We tested Prophet trained since 2010 against Prophet trained on 2021+ only. The model trained since 2010 is not worse, so we kept it. Part of the rise may still come from the recording.
 - **Event classes.** The 63 event types are grouped into 11 classes. False alerts, uncertain situations and the classes whose outcome is known in advance (medical, bodies found...) are removed before pattern mining.
+- **Durations.** Durations that are negative or longer than 30 days (operations left open in the software, 1 %) are set to missing.
 - **Positions.** Positions outside the mainland and Corsican area (impossible values or operations far abroad) are set to missing: 86 % of the operations keep a usable position.
 - **No exposure data.** SECMAR counts operations, not people at sea. A hotspot or a frequent rule may reflect a crowded place or a popular activity rather than a higher risk per person.
 - **Correlation is not causation** for the association rules and the temperature effect.

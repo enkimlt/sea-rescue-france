@@ -42,7 +42,9 @@ WEATHER_POINTS = {
 }
 WEATHER_VARIABLES = "temperature_2m_max,wind_speed_10m_max,precipitation_sum"
 
-# Columns kept from operations.csv (one row per operation)
+# Columns kept from operations.csv (one row per operation). The columns left out are listed and
+# justified in the notebook (section 1): administrative authority, report numbers, time zone,
+# wind direction in degrees (the 8-sector category is kept).
 OPERATIONS_COLUMNS = [
     "operation_id", "type_operation", "pourquoi_alerte", "moyen_alerte", "qui_alerte",
     "categorie_qui_alerte", "cross", "departement", "est_metropolitain", "evenement",
@@ -51,7 +53,10 @@ OPERATIONS_COLUMNS = [
     "date_heure_reception_alerte", "date_heure_fin_operation", "systeme_source",
 ]
 
-# Columns kept from operations_stats.csv (same operation_id, one row per operation)
+# Columns kept from operations_stats.csv (same operation_id, one row per operation). Left out:
+# date parts that can be recomputed, duplicates (distance in metres, aggregated craft counts),
+# detailed people counts (we keep the totals), "without migrants" variants, shipping lanes,
+# and craft types that are empty or only recorded since 2021 (see the notebook, section 1).
 STATS_COLUMNS = [
     "operation_id", "annee", "mois", "jour_semaine", "est_weekend", "est_jour_ferie",
     "est_vacances_scolaires", "phase_journee", "distance_cote_milles_nautiques",

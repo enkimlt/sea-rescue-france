@@ -4,7 +4,7 @@ Source: "Opérations coordonnées par les CROSS" (SECMAR), Direction des affaire
 maritimes, published on data.gouv.fr under the Licence Ouverte:
 https://www.data.gouv.fr/datasets/operations-coordonnees-par-les-cross
 
-The raw files are too large for GitHub (operations.csv is about 130 MB), so this
+The raw files are too large for the repository (about 200 MB together), so this
 script keeps only the scope studied in the project (mainland France, 2010
 onwards), joins the two tables and writes one compressed CSV in data/.
 The notebook only reads that snapshot, so the demo never depends on the network.
@@ -28,7 +28,7 @@ import requests
 
 BASE_URL = "https://secmar.antoine-augusti.fr/"  # download links listed on data.gouv.fr
 RAW_FILES = ["operations.csv", "operations_stats.csv"]
-FIRST_YEAR = 2010  # GPS coverage and recording practices are homogeneous enough from 2010
+FIRST_YEAR = 2010  # 17 recent years: enough summers for the forecast, and a small enough snapshot
 
 # External dataset: one representative coastal city per CROSS (latitude, longitude)
 WEATHER_URL = "https://archive-api.open-meteo.com/v1/archive"

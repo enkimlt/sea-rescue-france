@@ -20,7 +20,7 @@ The three dimensions of the dataset:
 - **Spatial:** GPS position, CROSS in charge, department, zone (beach, port, territorial waters...), distance to the coast.
 - **Analytical:** type of operation (SAR, MAS, DIV, SUR), event, crafts involved, wind, sea state, tide, people rescued, injured, dead or missing.
 
-The raw files are larger than GitHub's 100 MB limit. `prepare_data.py` therefore:
+The raw files weigh about 200 MB together, too much to store in the repository. `prepare_data.py` therefore:
 - downloads the raw files;
 - keeps the mainland and Corsica from 2010;
 - joins the two tables (`operations` and `operations_stats`, one row per operation each);
@@ -46,7 +46,7 @@ The notebook reads only these snapshots. If it is opened alone, without the `dat
 
 ## How to run
 
-Requirements: **Python 3.11 or later** (tested with 3.12); the exact library versions are in `requirements.txt` (pandas 3).
+Requirements: **Python 3.12 or later** (numpy 2.5 needs it; tested with 3.12); the exact library versions are in `requirements.txt` (pandas 3).
 
 ```bash
 python -m venv .venv
@@ -59,7 +59,7 @@ Run all cells (about 45 seconds). The last cell calls `main()`, which reruns the
 
 The dashboard and its HTML copy work offline. Inside Jupyter, the maps download their coastline from the plotly CDN, so they need an internet connection there.
 
-To rebuild the data snapshots from the official sources (optional, needs the internet, about 260 MB of downloads):
+To rebuild the data snapshots from the official sources (optional, needs the internet, about 200 MB of downloads):
 
 ```bash
 python prepare_data.py
@@ -73,7 +73,7 @@ python prepare_data.py
 | 2 | Frequent pattern mining (Apriori, mlxtend) | Which circumstances are associated with deaths or injuries? | The 5 strongest rules toward deaths start with "Person in the water" (suicides excluded): 15 % of these operations are fatal, 22 % off-season, 25 % at night. Diving dominates the injuries. |
 | 3 | Forecasting (Prophet) | How many operations per week until the end of summer 2027, nationally and per CROSS? | Backtest on 52 weeks: Prophet beats the seasonal naive model (MAE 30.3 against 32.6 operations per week). Expected peak: week ending 15 Aug 2027, about 676 operations (80 % interval: 629-723). |
 | 4 | Spatial clustering (DBSCAN, haversine) | Where are the hotspots for nautical leisure, swimmers, fatal operations and all SAR operations? | Leisure hotspots: Var, Morbihan, Aude, Alpes-Maritimes. Swimmers: Basque coast first. Fatal operations: scattered (49 % noise). All SAR: the Strait of Dover dominates (migrant crossings). |
-| + | External dataset (Open-Meteo) | Does heat bring more leisure operations? | Raw link positive everywhere (r = 0.25 to 0.50), but partly seasonal. Comparing each day with its own month, with wind, rain and weekend controlled, a hotter day still brings more operations in 5 of 6 areas (about +0.5 per degree and per day at La Garde and Étel), and not in Corsica. The observed temperature also lowers the summer forecast error (MAE 36.4 against 49.2). |
+| + | External dataset (Open-Meteo) | Does heat bring more leisure operations? | Raw link positive everywhere (r = 0.25 to 0.50), but partly seasonal. Comparing each day with its own month, with wind, rain and weekend controlled, a hotter day still goes with more operations in 5 of 6 areas, not in Corsica; with wind, rain and weekend controlled, about +0.5 operation per degree and per day at La Garde and Étel. The observed temperature also lowers the summer forecast error (MAE 36.4 against 49.2). |
 
 Every indicator is defined in a markdown cell of the notebook: how it is calculated and how to read it.
 

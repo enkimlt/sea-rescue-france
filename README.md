@@ -37,6 +37,7 @@ The notebook reads only these snapshots. If it is opened alone, without the `dat
 | `Millet_dashboard.html` | static copy of the dashboard: every figure and table, every option of every dropdown (open it in a browser, works offline) |
 | `Millet_dashboard.pdf` | screenshots of the live Dash app: one page per tab, plus pages with other dropdown values (evidence that it works) |
 | `docs/` | the screenshots used for the PDF |
+| `Millet_slides.pdf` | presentation slides (10 slides, 16:9) |
 | `assets/plotly_geo_europe_50m.js` | coastline used by the maps, so that the dashboard works without internet |
 | `prepare_data.py` | builds the data snapshots from the official sources |
 | `data/secmar_metropole_2010_20261206.csv.gz` | SECMAR snapshot (186,030 operations, 50 columns, 7.5 MB) |

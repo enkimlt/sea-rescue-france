@@ -35,7 +35,7 @@ The notebook reads only these snapshots. If it is opened alone, without the `dat
 |---|---|
 | `Millet_notebook.ipynb` | the notebook: exploration, cleaning, the four queries, the external dataset, the dashboard and the `main()` function |
 | `Millet_dashboard.html` | static copy of the dashboard: every figure and table, every option of every dropdown (open it in a browser, works offline) |
-| `Millet_dashboard.pdf` | screenshots of the live Dash app, one page per tab (evidence that it works) |
+| `Millet_dashboard.pdf` | screenshots of the live Dash app: one page per tab, plus pages with other dropdown values (evidence that it works) |
 | `docs/` | the screenshots used for the PDF |
 | `assets/plotly_geo_europe_50m.js` | coastline used by the maps, so that the dashboard works without internet |
 | `prepare_data.py` | builds the data snapshots from the official sources |
@@ -69,10 +69,10 @@ python prepare_data.py
 | # | Technique | Question | Main result (snapshot of 6 Dec 2026) |
 |---|---|---|---|
 | 1 | Grouping (`groupby`) | Which events keep the CROSS busiest, which are the deadliest, and when do the calls come? | Breakdowns are one third of the operations but almost never kill. A person in the water gives 18 dead or missing per 100 operations. Migrant crossings are 3.6 % of the operations but 41 % of the people helped. Peak: August, 5 pm. |
-| 2 | Frequent pattern mining (Apriori, mlxtend) | Which circumstances are associated with deaths or injuries? | The 7 strongest rules toward deaths start with "Person in the water": 17 % of these operations are fatal, 26 % off-season, 38 % off-season at night. Diving dominates the injuries. |
+| 2 | Frequent pattern mining (Apriori, mlxtend) | Which circumstances are associated with deaths or injuries? | The 5 strongest rules toward deaths start with "Person in the water" (suicides excluded): 15 % of these operations are fatal, 22 % off-season, 25 % at night. Diving dominates the injuries. |
 | 3 | Forecasting (Prophet) | How many operations per week until the end of summer 2027, nationally and per CROSS? | Backtest on 52 weeks: Prophet beats the seasonal naive model (MAE 30.3 against 32.6 operations per week). Expected peak: week ending 15 Aug 2027, about 676 operations (80 % interval: 629-723). |
 | 4 | Spatial clustering (DBSCAN, haversine) | Where are the hotspots for nautical leisure, swimmers, fatal operations and all SAR operations? | Leisure hotspots: Var, Morbihan, Aude, Alpes-Maritimes. Swimmers: Basque coast first. Fatal operations: scattered (49 % noise). All SAR: the Strait of Dover dominates (migrant crossings). |
-| + | External dataset (Open-Meteo) | Does heat bring more leisure operations? | Raw link positive everywhere (r = 0.25 to 0.50), but partly seasonal. Comparing each day with its own month, a hotter day still brings more operations in 5 of 6 areas (r = 0.16 to 0.30), and not in Corsica. The observed temperature also lowers the forecast MAE (26.8 against 30.3). |
+| + | External dataset (Open-Meteo) | Does heat bring more leisure operations? | Raw link positive everywhere (r = 0.25 to 0.50), but partly seasonal. Comparing each day with its own month, with wind, rain and weekend controlled, a hotter day still brings more operations in 5 of 6 areas (about +0.5 per degree and per day at La Garde and Étel), and not in Corsica. The observed temperature also lowers the summer forecast error (MAE 36.4 against 49.2). |
 
 Every indicator is defined in a markdown cell of the notebook: how it is calculated and how to read it.
 
